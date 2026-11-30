@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Bookstore</title>
+</head>
+<body>
+	<h1>Welcome to Bookstore</h1>
+	<p>Your one-stop shop for all your reading needs!</p>
+	{% if books %}
+		<h1>Available Books</h1>
+		<ul>
+			{% for book in books %}
+				<li>{{ book.title }} by {{ book.author }}</li>
+				<li>Price: ${{ book.price }}</li>
+				<li>Genre: {{ book.category }}</li>
+				<hr>		
+			{% endfor %}
+		</ul>
+		
+	{% else %}
+		<p>No books available at the moment. Please check back later!</p>
+	{% endif %}
+</body>
+</html>
