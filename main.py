@@ -305,7 +305,7 @@ def edit_book(id: int, request: Request, db: Session = Depends(get_db)):
     return render_template(request, "edit_book.html", book=book)
 
 
-@app.put("/books/edit/{id}")
+@app.post("/books/edit/{id}")
 def edit_book_submit(
     id: int,
     request: Request,
@@ -358,7 +358,22 @@ def edit_book_submit(
 
 # ==================== DELETE BOOK ====================
 
-@app.delete("/books/delete/{id}")
+@app.get("/books/delete/{id}")
+def delete_book(id: int, request: Request, db: Session = Depends(get_db)):
+    if not is_logged_in(request):
+        return go_to_login(request, "Please login to delete a book.")
+
+    # Only find a book that belongs to the current user
+    book = db.query(Book).filter_by(id=id, user_id=request.session["user_id"]).first()
+    if not book:
+        flash(request, "Book not found or you do not have permission to delete it.", "danger")
+        return RedirectResponse("/profile", status_code=303)
+
+    return render_template(request, "delete_book.html", book=book)
+
+
+
+@app.post("/books/delete/{id}")
 def delete_book(id: int, request: Request, db: Session = Depends(get_db)):
     if not is_logged_in(request):
         return go_to_login(request, "Please login to delete a book.")
