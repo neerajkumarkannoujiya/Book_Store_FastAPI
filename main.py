@@ -226,6 +226,7 @@ def profile(request: Request, db: Session = Depends(get_db)):
     books = db.query(Book).filter_by(user_id=user.id).order_by(Book.id.desc()).all()
 
     return render_template(request, "profile.html", user=user, books=books)
+   
 
 
 # ==================== ADD BOOK ====================
@@ -305,6 +306,7 @@ def edit_book(id: int, request: Request, db: Session = Depends(get_db)):
     return render_template(request, "edit_book.html", book=book)
 
 
+
 @app.post("/books/edit/{id}")
 def edit_book_submit(
     id: int,
@@ -315,7 +317,7 @@ def edit_book_submit(
     category: str = Form(""),
     description: str = Form(""),
     image: UploadFile = File(None),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db)
 ):
     if not is_logged_in(request):
         return go_to_login(request)
@@ -370,7 +372,6 @@ def delete_book(id: int, request: Request, db: Session = Depends(get_db)):
         return RedirectResponse("/profile", status_code=303)
 
     return render_template(request, "delete_book.html", book=book)
-
 
 
 @app.post("/books/delete/{id}")
