@@ -8,10 +8,10 @@ from config import SESSION_VERSION, UPLOAD_FOLDER
 from database import get_db
 from helpers import (
     allowed_file,
+    templates,
     flash,
     go_to_login,
     is_logged_in,
-    render_template,
     save_image,
 )
 from models import Book, User
@@ -33,14 +33,14 @@ def home(request: Request, db: Session = Depends(get_db)):
         user_id=request.session["user_id"]
     ).order_by(Book.id.desc()).all()
 
-    return render_template(request, "home.html", books=books)
+    return templates.TemplateResponse(request=request, name="home.html", context={"books": books})
 
 
 # ==================== REGISTER ====================
 
 @router.get("/register")
 def register(request: Request):
-    return render_template(request, "register.html")
+    return templates.TemplateResponse(request=request, name="register.html", context={})
 
 
 @router.post("/register")
@@ -76,7 +76,7 @@ def register_submit(
 
 @router.get("/login")
 def login(request: Request):
-    return render_template(request, "login.html")
+    return templates.TemplateResponse(request=request, name="login.html", context={})
 
 
 @router.post("/login")
@@ -94,7 +94,7 @@ def login_submit(
         return RedirectResponse("/", status_code=302)
 
     flash(request, "Invalid email or password. Please try again.", "danger")
-    return render_template(request, "login.html")
+    return templates.TemplateResponse(request=request, name="login.html", context={})
 
 
 @router.get("/logout")
@@ -117,7 +117,7 @@ def profile(request: Request, db: Session = Depends(get_db)):
     # ONLY show books uploaded by the current logged-in user
     books = db.query(Book).filter_by(user_id=user.id).order_by(Book.id.desc()).all()
 
-    return render_template(request, "profile.html", user=user, books=books)
+    return templates.TemplateResponse(request=request, name="profile.html", context={"user": user, "books": books})
 
 
 # ==================== ADD BOOK ====================
@@ -127,7 +127,7 @@ def add_book(request: Request):
     if not is_logged_in(request):
         return go_to_login(request)
 
-    return render_template(request, "add_book.html")
+    return templates.TemplateResponse(request=request, name="add_book.html", context={})
 
 
 @router.post("/books/add")
@@ -150,19 +150,19 @@ def add_book_submit(
 
     if not title or not author or not price:
         flash(request, "Title, author and price are required.", "danger")
-        return render_template(request, "add_book.html")
+        return templates.TemplateResponse(request=request, name="add_book.html", context={})
 
     try:
         price = float(price)
     except ValueError:
         flash(request, "Please enter a valid price.", "danger")
-        return render_template(request, "add_book.html")
+        return templates.TemplateResponse(request=request, name="add_book.html", context={})
 
     image_name = None
     if image and image.filename:
         if not allowed_file(image.filename):
             flash(request, "Only PNG, JPG, JPEG and WEBP images are allowed.", "danger")
-            return render_template(request, "add_book.html")
+            return templates.TemplateResponse(request=request, name="add_book.html", context={})
         image_name = save_image(image)
 
     # Associate this book with the current logged-in user
@@ -194,7 +194,7 @@ def edit_book(id: int, request: Request, db: Session = Depends(get_db)):
         flash(request, "Book not found or you do not have permission to edit it.", "danger")
         return RedirectResponse("/profile", status_code=303)
 
-    return render_template(request, "edit_book.html", book=book)
+    return templates.TemplateResponse(request=request, name="edit_book.html", context={"book": book})
 
 
 @router.post("/books/edit/{id}")
@@ -224,18 +224,18 @@ def edit_book_submit(
 
     if not title or not author or not price:
         flash(request, "Title, author and price are required.", "danger")
-        return render_template(request, "edit_book.html", book=book)
+        return templates.TemplateResponse(request=request, name="edit_book.html", context={"book": book})
 
     try:
         price = float(price)
     except ValueError:
         flash(request, "Please enter a valid price.", "danger")
-        return render_template(request, "edit_book.html", book=book)
+        return templates.TemplateResponse(request=request, name="edit_book.html", context={"book": book})
 
     if image and image.filename:
         if not allowed_file(image.filename):
             flash(request, "Only PNG, JPG, JPEG and WEBP images are allowed.", "danger")
-            return render_template(request, "edit_book.html", book=book)
+            return templates.TemplateResponse(request=request, name="edit_book.html", context={"book": book})
         book.image = save_image(image)
 
     book.title = title
@@ -261,7 +261,7 @@ def delete_book_confirm(id: int, request: Request, db: Session = Depends(get_db)
         flash(request, "Book not found or you do not have permission to delete it.", "danger")
         return RedirectResponse("/profile", status_code=303)
 
-    return render_template(request, "delete_book.html", book=book)
+    return templates.TemplateResponse(request=request, name="delete_book.html", context={"book": book})
 
 
 @router.post("/books/delete/{id}")

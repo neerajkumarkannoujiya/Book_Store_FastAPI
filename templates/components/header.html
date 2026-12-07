@@ -18,7 +18,7 @@
           <a class="nav-link px-3" href="{{ url_for('home') }}#books"><i class="bi bi-book me-1"></i> Books</a>
         </li>
 
-        {% if session.get('user_id') %}
+        {% if request.session.get('user_id') %}
           <li class="nav-item">
             <a class="nav-link px-3" href="{{ url_for('profile') }}"><i class="bi bi-person-circle me-1"></i> Profile</a>
           </li>
@@ -27,7 +27,7 @@
 
       <!-- Right side buttons -->
       <div class="d-flex align-items-center gap-2">
-        {% if session.get('user_id') %}
+        {% if request.session.get('user_id') %}
           <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm px-3">
             <i class="bi bi-box-arrow-right me-1"></i>
             Logout

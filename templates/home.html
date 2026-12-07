@@ -17,7 +17,7 @@
           <p>Browse our latest collection of books.</p>
         </div>
 
-        {% if session.get('user_id') %}
+        {% if request.session.get('user_id') %}
           <a href="{{ url_for('add_book') }}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-2"></i>
             Add Book
@@ -32,7 +32,7 @@
               <div class="book-card">
                 <div class="book-image">
                   {% if book.image %}
-                    <img src="{{ url_for('static', filename='uploads/books/' + book.image) }}" alt="{{ book.title }}" class="book-cover-image" />
+                    <img src="{{ url_for('static', path='uploads/books/' ~ book.image) }}" alt="{{ book.title }}" class="book-cover-image" />
                   {% else %}
                     <div class="book-placeholder">
                       <i class="bi bi-book"></i>

@@ -3,11 +3,23 @@ import shutil
 
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
 from werkzeug.utils import secure_filename
 
 from config import ALLOWED_EXTENSIONS, SESSION_VERSION, UPLOAD_FOLDER
 
 templates = Jinja2Templates(directory="templates")
+
+@pass_context
+def get_flashed_messages(context, with_categories=False):
+    request = context["request"]
+    messages = request.session.pop("_flashes", [])
+    if with_categories:
+        return messages
+    return [message for category, message in messages]
+
+
+templates.env.globals["get_flashed_messages"] = get_flashed_messages
 
 
 def allowed_file(filename):
@@ -36,27 +48,3 @@ def save_image(image):
     with open(os.path.join(UPLOAD_FOLDER, image_name), "wb") as f:
         shutil.copyfileobj(image.file, f)
     return image_name
-
-
-def render_template(request, name, **context):
-    messages = request.session.pop("_flashes", [])
-
-    # A login from before a restart is no longer valid
-    if not is_logged_in(request):
-        request.session.clear()
-
-    def get_flashed_messages(with_categories=False):
-        if with_categories:
-            return messages
-        return [message for category, message in messages]
-
-    def url_for(endpoint, **values):
-        # Flask templates say filename=..., FastAPI calls it path=...
-        if "filename" in values:
-            values["path"] = values.pop("filename")
-        return request.app.url_path_for(endpoint, **values)
-
-    context["session"] = request.session
-    context["url_for"] = url_for
-    context["get_flashed_messages"] = get_flashed_messages
-    return templates.TemplateResponse(request=request, name=name, context=context)
